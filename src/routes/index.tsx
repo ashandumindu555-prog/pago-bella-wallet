@@ -1,22 +1,52 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Zap, Flame, Droplet, Wifi, Receipt, Smartphone, Bell, Plus, ArrowUpRight, QrCode, History, Home, Wallet, User, Check } from "lucide-react";
+import {
+  Zap,
+  Flame,
+  Droplet,
+  Wifi,
+  Receipt,
+  Smartphone,
+  Bell,
+  Plus,
+  ArrowUpRight,
+  History,
+  Home,
+  Wallet,
+  User,
+  Check,
+} from "lucide-react";
+
+import { BillScanner, type ScannedBillPayment } from "@/components/bill-scanner";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "WALLET — Bill Payments" }, { name: "description", content: "Pay your household bills in one place." }] }),
+  head: () => ({
+    meta: [
+      { title: "WALLET — Simple Bill Payments" },
+      { name: "description", content: "Scan household bills with AI, review the details, and manage demo payments in WALLET." },
+      { property: "og:title", content: "WALLET — Simple Bill Payments" },
+      { property: "og:description", content: "Upload a bill, review AI-extracted details, and keep track of household payments." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Index,
 });
 
 const categories = [
-  { name: "Electricity", icon: Zap }, { name: "Gas", icon: Flame }, { name: "Water", icon: Droplet },
-  { name: "Internet", icon: Wifi }, { name: "Mobile", icon: Smartphone }, { name: "Other", icon: Receipt },
+  { name: "Electricity", icon: Zap },
+  { name: "Gas", icon: Flame },
+  { name: "Water", icon: Droplet },
+  { name: "Internet", icon: Wifi },
+  { name: "Mobile", icon: Smartphone },
+  { name: "Other", icon: Receipt },
 ];
 const initialBills = [
   { id: 1, name: "City Power Co.", cat: "Electricity", due: "Due in 3 days", amount: 84.5, icon: Zap },
   { id: 2, name: "FiberNet Home", cat: "Internet", due: "Due in 6 days", amount: 39.9, icon: Wifi },
   { id: 3, name: "Blue River Water", cat: "Water", due: "Due in 12 days", amount: 27.3, icon: Droplet },
 ];
-const history = [
+const initialHistory = [
   { name: "Northgas Utility", date: "Dec 8", amount: 62.1, icon: Flame },
   { name: "Mobile Plus", date: "Dec 2", amount: 15.0, icon: Smartphone },
 ];
@@ -24,96 +54,153 @@ const history = [
 function Index() {
   const [balance, setBalance] = useState(1450);
   const [bills, setBills] = useState(initialBills);
+  const [paymentHistory, setPaymentHistory] = useState(initialHistory);
   const [selected, setSelected] = useState<(typeof initialBills)[number] | null>(null);
   const [paid, setPaid] = useState(false);
 
   const pay = () => {
     if (!selected) return;
-    setBalance((b) => b - selected.amount);
-    setBills((bs) => bs.filter((b) => b.id !== selected.id));
+    setBalance((current) => current - selected.amount);
+    setBills((current) => current.filter((bill) => bill.id !== selected.id));
     setPaid(true);
   };
 
+  const payScannedBill = ({ payee, amount }: ScannedBillPayment) => {
+    setBalance((current) => current - amount);
+    setPaymentHistory((current) => [
+      { name: payee, date: "Just now", amount, icon: Receipt },
+      ...current,
+    ]);
+  };
+
+  const saveScannedBill = ({ payee, amount, dueDate }: ScannedBillPayment) => {
+    const formattedDueDate = new Intl.DateTimeFormat("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(`${dueDate}T00:00:00Z`));
+    setBills((current) => [
+      { id: Date.now(), name: payee, cat: "Other", due: `Due ${formattedDueDate}`, amount, icon: Receipt },
+      ...current,
+    ]);
+  };
+
   return (
-    <div className="min-h-screen bg-muted flex justify-center">
-      <div className="w-full max-w-md bg-background min-h-screen relative pb-24">
-        <header className="bg-primary text-primary-foreground px-5 pt-8 pb-16 rounded-b-3xl">
+    <div className="flex min-h-screen justify-center bg-muted">
+      <div className="relative min-h-screen w-full max-w-md bg-background pb-24">
+        <header className="rounded-b-3xl bg-primary px-5 pb-16 pt-8 text-primary-foreground">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="size-9 rounded-xl bg-gold text-primary grid place-items-center font-black">W</div>
+              <div className="grid size-9 place-items-center rounded-xl bg-gold font-black text-primary">W</div>
               <span className="font-bold tracking-[0.2em]">WALLET</span>
             </div>
             <Bell className="size-5 opacity-80" />
           </div>
           <p className="mt-8 text-sm opacity-70">Available balance</p>
-          <p className="text-4xl font-bold mt-1">€{balance.toFixed(2)}</p>
+          <p className="mt-1 text-4xl font-bold">€{balance.toFixed(2)}</p>
         </header>
 
-        <div className="-mt-10 mx-5 bg-card rounded-2xl shadow-lg p-4 grid grid-cols-3 gap-2">
-          {[{ l: "Scan", i: QrCode }, { l: "Top up", i: Plus }, { l: "History", i: History }].map(({ l, i: I }) => (
-            <button key={l} className="flex flex-col items-center gap-2 py-2 rounded-xl hover:bg-muted">
-              <span className="size-11 rounded-full bg-secondary text-secondary-foreground grid place-items-center"><I className="size-5" /></span>
-              <span className="text-xs font-medium">{l}</span>
-            </button>
-          ))}
+        <div className="mx-5 -mt-10 grid grid-cols-3 gap-2 rounded-2xl bg-card p-4 shadow-lg">
+          <BillScanner balance={balance} onPay={payScannedBill} onSave={saveScannedBill} />
+          <button className="flex flex-col items-center gap-2 rounded-xl py-2 hover:bg-muted">
+            <span className="grid size-11 place-items-center rounded-full bg-secondary text-secondary-foreground">
+              <Plus className="size-5" />
+            </span>
+            <span className="text-xs font-medium">Top up</span>
+          </button>
+          <button className="flex flex-col items-center gap-2 rounded-xl py-2 hover:bg-muted">
+            <span className="grid size-11 place-items-center rounded-full bg-secondary text-secondary-foreground">
+              <History className="size-5" />
+            </span>
+            <span className="text-xs font-medium">History</span>
+          </button>
         </div>
 
-        <section className="px-5 mt-7">
-          <h2 className="font-semibold mb-3">Categories</h2>
+        <section className="mt-7 px-5">
+          <h2 className="mb-3 font-semibold">Categories</h2>
           <div className="grid grid-cols-3 gap-3">
-            {categories.map(({ name, icon: I }) => (
-              <div key={name} className="border rounded-2xl p-3 flex flex-col items-center gap-2">
-                <I className="size-6 text-accent-strong" /><span className="text-xs">{name}</span>
+            {categories.map(({ name, icon: Icon }) => (
+              <div key={name} className="flex flex-col items-center gap-2 rounded-2xl border p-3">
+                <Icon className="size-6 text-accent-strong" />
+                <span className="text-xs">{name}</span>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="px-5 mt-7">
-          <h2 className="font-semibold mb-3">Upcoming bills</h2>
+        <section className="mt-7 px-5">
+          <h2 className="mb-3 font-semibold">Upcoming bills</h2>
           {bills.length === 0 && <p className="text-sm text-muted-foreground">All caught up.</p>}
           <div className="space-y-2">
-            {bills.map((b) => (
-              <button key={b.id} onClick={() => { setSelected(b); setPaid(false); }} className="w-full flex items-center gap-3 border rounded-2xl p-3 text-left">
-                <span className="size-10 shrink-0 rounded-xl bg-secondary grid place-items-center"><b.icon className="size-5 text-primary" /></span>
-                <span className="flex-1 min-w-0"><span className="block text-sm font-medium truncate">{b.name}</span><span className="text-xs text-muted-foreground">{b.due}</span></span>
-                <span className="font-semibold shrink-0">€{b.amount.toFixed(2)}</span>
+            {bills.map((bill) => (
+              <button
+                key={bill.id}
+                onClick={() => {
+                  setSelected(bill);
+                  setPaid(false);
+                }}
+                className="flex w-full items-center gap-3 rounded-2xl border p-3 text-left"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary">
+                  <bill.icon className="size-5 text-primary" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium">{bill.name}</span>
+                  <span className="text-xs text-muted-foreground">{bill.due}</span>
+                </span>
+                <span className="shrink-0 font-semibold">€{bill.amount.toFixed(2)}</span>
               </button>
             ))}
           </div>
         </section>
 
-        <section className="px-5 mt-7">
-          <h2 className="font-semibold mb-3">Recent payments</h2>
-          {history.map((h) => (
-            <div key={h.name} className="flex items-center gap-3 py-2">
-              <span className="size-10 shrink-0 rounded-xl bg-muted grid place-items-center"><h.icon className="size-5" /></span>
-              <span className="flex-1 min-w-0 text-sm">{h.name}<span className="block text-xs text-muted-foreground">{h.date}</span></span>
-              <span className="text-sm shrink-0">-€{h.amount.toFixed(2)}</span>
+        <section className="mt-7 px-5">
+          <h2 className="mb-3 font-semibold">Recent payments</h2>
+          {paymentHistory.map((payment, index) => (
+            <div key={`${payment.name}-${index}`} className="flex items-center gap-3 py-2">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted">
+                <payment.icon className="size-5" />
+              </span>
+              <span className="min-w-0 flex-1 truncate text-sm">
+                {payment.name}
+                <span className="block text-xs text-muted-foreground">{payment.date}</span>
+              </span>
+              <span className="shrink-0 text-sm">-€{payment.amount.toFixed(2)}</span>
             </div>
           ))}
         </section>
 
-        <nav className="fixed bottom-0 w-full max-w-md bg-card border-t flex justify-around py-3">
-          {[Home, Wallet, ArrowUpRight, User].map((I, k) => <I key={k} className={`size-6 ${k === 0 ? "text-primary" : "text-muted-foreground"}`} />)}
+        <nav className="fixed bottom-0 flex w-full max-w-md justify-around border-t bg-card py-3">
+          {[Home, Wallet, ArrowUpRight, User].map((Icon, index) => (
+            <Icon key={index} className={`size-6 ${index === 0 ? "text-primary" : "text-muted-foreground"}`} />
+          ))}
         </nav>
 
         {selected && (
-          <div className="fixed inset-0 bg-foreground/40 flex items-end justify-center" onClick={() => setSelected(null)}>
-            <div className="w-full max-w-md bg-card rounded-t-3xl p-6" onClick={(e) => e.stopPropagation()}>
+          <div className="fixed inset-0 flex items-end justify-center bg-foreground/40" onClick={() => setSelected(null)}>
+            <div className="w-full max-w-md rounded-t-3xl bg-card p-6" onClick={(event) => event.stopPropagation()}>
               {paid ? (
-                <div className="text-center py-4">
-                  <div className="size-14 mx-auto rounded-full bg-gold grid place-items-center"><Check className="size-7 text-primary" /></div>
+                <div className="py-4 text-center">
+                  <div className="mx-auto grid size-14 place-items-center rounded-full bg-gold">
+                    <Check className="size-7 text-primary" />
+                  </div>
                   <p className="mt-4 font-semibold">Payment successful</p>
-                  <p className="text-sm text-muted-foreground">€{selected.amount.toFixed(2)} paid to {selected.name}</p>
-                  <button onClick={() => setSelected(null)} className="mt-6 w-full rounded-xl bg-primary text-primary-foreground py-3 font-medium">Done</button>
+                  <p className="text-sm text-muted-foreground">
+                    €{selected.amount.toFixed(2)} paid to {selected.name}
+                  </p>
+                  <button onClick={() => setSelected(null)} className="mt-6 w-full rounded-xl bg-primary py-3 font-medium text-primary-foreground">
+                    Done
+                  </button>
                 </div>
               ) : (
                 <>
                   <p className="text-xs text-muted-foreground">{selected.cat}</p>
                   <p className="text-lg font-semibold">{selected.name}</p>
-                  <p className="text-4xl font-bold my-6">€{selected.amount.toFixed(2)}</p>
-                  <button onClick={pay} className="w-full rounded-xl bg-primary text-primary-foreground py-3 font-medium">Pay now</button>
+                  <p className="my-6 text-4xl font-bold">€{selected.amount.toFixed(2)}</p>
+                  <button onClick={pay} className="w-full rounded-xl bg-primary py-3 font-medium text-primary-foreground">
+                    Pay now
+                  </button>
                 </>
               )}
             </div>
