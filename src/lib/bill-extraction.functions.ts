@@ -55,10 +55,7 @@ export const extractBill = createServerFn({ method: "POST" })
                 payee: { type: "string" },
                 amount: { anyOf: [{ type: "number" }, { type: "null" }] },
                 dueDate: {
-                  anyOf: [
-                    { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" },
-                    { type: "null" },
-                  ],
+                  anyOf: [{ type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" }, { type: "null" }],
                 },
               },
               required: ["payee", "amount", "dueDate"],
@@ -76,7 +73,10 @@ export const extractBill = createServerFn({ method: "POST" })
       }
 
       if (refused || !output.trim()) {
-        return { ok: false, error: "The bill could not be read. Try a clearer image or enter the details manually." };
+        return {
+          ok: false,
+          error: "The bill could not be read. Try a clearer image or enter the details manually.",
+        };
       }
 
       return { ok: true, bill: parseExtractedBill(output) };

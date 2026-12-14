@@ -20,15 +20,16 @@ export const extractedBillSchema = z
 export type ExtractedBill = z.infer<typeof extractedBillSchema>;
 
 export type BillExtractionResponse =
-  | { ok: true; bill: ExtractedBill }
-  | { ok: false; error: string };
+  { ok: true; bill: ExtractedBill } | { ok: false; error: string };
 
 export function parseExtractedBill(json: string): ExtractedBill {
   return extractedBillSchema.parse(JSON.parse(json));
 }
 
 export function validateBillImage(file: File): string | null {
-  if (!SUPPORTED_BILL_IMAGE_TYPES.includes(file.type as (typeof SUPPORTED_BILL_IMAGE_TYPES)[number])) {
+  if (
+    !SUPPORTED_BILL_IMAGE_TYPES.includes(file.type as (typeof SUPPORTED_BILL_IMAGE_TYPES)[number])
+  ) {
     return "Choose a JPG, PNG, or WebP image.";
   }
   if (file.size === 0) return "That image is empty. Choose another one.";

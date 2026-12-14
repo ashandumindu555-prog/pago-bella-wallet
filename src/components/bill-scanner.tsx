@@ -12,7 +12,13 @@ import {
 
 import { extractBill } from "@/lib/bill-extraction.functions";
 import { validateBillImage } from "@/lib/bill-extraction";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -140,14 +146,18 @@ export function BillScanner({ balance, onPay, onSave }: BillScannerProps) {
             <div className="mx-auto grid size-16 place-items-center rounded-full bg-gold">
               <Check className="size-8 text-primary" />
             </div>
-            <DialogTitle className="mt-5 text-xl">{stage === "saved" ? "Bill saved" : "Payment successful"}</DialogTitle>
+            <DialogTitle className="mt-5 text-xl">
+              {stage === "saved" ? "Bill saved" : "Payment successful"}
+            </DialogTitle>
             <DialogDescription className="mt-2">
               {stage === "saved"
                 ? `${form.payee} was added to your upcoming bills.`
                 : `€${amount.toFixed(2)} paid to ${form.payee}`}
             </DialogDescription>
             {stage === "success" && (
-              <p className="mt-2 text-xs text-muted-foreground">Demo payment — no real money was moved.</p>
+              <p className="mt-2 text-xs text-muted-foreground">
+                Demo payment — no real money was moved.
+              </p>
             )}
             <button
               onClick={() => setOpen(false)}
@@ -174,8 +184,14 @@ export function BillScanner({ balance, onPay, onSave }: BillScannerProps) {
               <div className="space-y-4 px-6 py-5">
                 {preview && (
                   <div className="flex items-center gap-3 rounded-xl bg-muted p-3">
-                    <img src={preview} alt="Uploaded bill" className="h-12 w-10 rounded-md object-cover" />
-                    <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{file?.name}</span>
+                    <img
+                      src={preview}
+                      alt="Uploaded bill"
+                      className="h-12 w-10 rounded-md object-cover"
+                    />
+                    <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                      {file?.name}
+                    </span>
                     <span className="flex items-center gap-1 text-xs font-medium text-accent-strong">
                       <Check className="size-3.5" /> Read
                     </span>
@@ -219,7 +235,9 @@ export function BillScanner({ balance, onPay, onSave }: BillScannerProps) {
                 </div>
                 {(invalidAmount || overBalance) && (
                   <p role="alert" className="text-xs text-destructive">
-                    {overBalance ? "This amount is higher than your available balance." : "Enter an amount greater than €0."}
+                    {overBalance
+                      ? "This amount is higher than your available balance."
+                      : "Enter an amount greater than €0."}
                   </p>
                 )}
                 <div className="rounded-xl border border-gold/50 bg-secondary p-3 text-xs text-secondary-foreground">
@@ -230,7 +248,8 @@ export function BillScanner({ balance, onPay, onSave }: BillScannerProps) {
                   disabled={!canPay}
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <LockKeyhole className="size-4" /> Pay €{Number.isFinite(amount) && amount > 0 ? amount.toFixed(2) : "0.00"}
+                  <LockKeyhole className="size-4" /> Pay €
+                  {Number.isFinite(amount) && amount > 0 ? amount.toFixed(2) : "0.00"}
                 </button>
                 <button
                   onClick={save}
@@ -239,7 +258,10 @@ export function BillScanner({ balance, onPay, onSave }: BillScannerProps) {
                 >
                   Save to upcoming bills
                 </button>
-                <button onClick={reset} className="w-full text-center text-xs font-medium text-muted-foreground underline-offset-4 hover:underline">
+                <button
+                  onClick={reset}
+                  className="w-full text-center text-xs font-medium text-muted-foreground underline-offset-4 hover:underline"
+                >
                   Scan a different bill
                 </button>
               </div>
@@ -256,11 +278,17 @@ export function BillScanner({ balance, onPay, onSave }: BillScannerProps) {
                 />
                 {preview && file ? (
                   <div className="overflow-hidden rounded-2xl border bg-muted">
-                    <img src={preview} alt="Bill ready to scan" className="h-52 w-full object-contain" />
+                    <img
+                      src={preview}
+                      alt="Bill ready to scan"
+                      className="h-52 w-full object-contain"
+                    />
                     <div className="flex items-center gap-2 border-t bg-card px-3 py-2 text-xs">
                       <FileImage className="size-4 shrink-0 text-accent-strong" />
                       <span className="min-w-0 flex-1 truncate">{file.name}</span>
-                      <Label htmlFor="bill-image" className="cursor-pointer text-accent-strong">Change</Label>
+                      <Label htmlFor="bill-image" className="cursor-pointer text-accent-strong">
+                        Change
+                      </Label>
                     </div>
                   </div>
                 ) : (
@@ -272,14 +300,23 @@ export function BillScanner({ balance, onPay, onSave }: BillScannerProps) {
                       <ImagePlus className="size-6" />
                     </span>
                     <span className="mt-3 text-sm font-medium">Choose a bill image</span>
-                    <span className="mt-1 text-xs font-normal text-muted-foreground">JPG, PNG or WebP · up to 8 MB</span>
+                    <span className="mt-1 text-xs font-normal text-muted-foreground">
+                      JPG, PNG or WebP · up to 8 MB
+                    </span>
                   </Label>
                 )}
 
-                {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
+                {error && (
+                  <p role="alert" className="mt-3 text-sm text-destructive">
+                    {error}
+                  </p>
+                )}
 
                 {stage === "scanning" ? (
-                  <div className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-secondary px-4 py-3 text-sm font-medium text-secondary-foreground" role="status">
+                  <div
+                    className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-secondary px-4 py-3 text-sm font-medium text-secondary-foreground"
+                    role="status"
+                  >
                     <LoaderCircle className="size-4 animate-spin" /> Reading your bill with AI…
                   </div>
                 ) : (
@@ -305,7 +342,9 @@ export function BillScanner({ balance, onPay, onSave }: BillScannerProps) {
                     )}
                   </>
                 )}
-                <p className="mt-4 text-center text-xs text-muted-foreground">Your image is used only to extract these bill details.</p>
+                <p className="mt-4 text-center text-xs text-muted-foreground">
+                  Your image is used only to extract these bill details.
+                </p>
               </div>
             )}
           </>

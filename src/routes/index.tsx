@@ -23,9 +23,17 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "WALLET — Simple Bill Payments" },
-      { name: "description", content: "Scan household bills with AI, review the details, and manage demo payments in WALLET." },
+      {
+        name: "description",
+        content:
+          "Scan household bills with AI, review the details, and manage demo payments in WALLET.",
+      },
       { property: "og:title", content: "WALLET — Simple Bill Payments" },
-      { property: "og:description", content: "Upload a bill, review AI-extracted details, and keep track of household payments." },
+      {
+        property: "og:description",
+        content:
+          "Upload a bill, review AI-extracted details, and keep track of household payments.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -42,9 +50,23 @@ const categories = [
   { name: "Other", icon: Receipt },
 ];
 const initialBills = [
-  { id: 1, name: "City Power Co.", cat: "Electricity", due: "Due in 3 days", amount: 84.5, icon: Zap },
+  {
+    id: 1,
+    name: "City Power Co.",
+    cat: "Electricity",
+    due: "Due in 3 days",
+    amount: 84.5,
+    icon: Zap,
+  },
   { id: 2, name: "FiberNet Home", cat: "Internet", due: "Due in 6 days", amount: 39.9, icon: Wifi },
-  { id: 3, name: "Blue River Water", cat: "Water", due: "Due in 12 days", amount: 27.3, icon: Droplet },
+  {
+    id: 3,
+    name: "Blue River Water",
+    cat: "Water",
+    due: "Due in 12 days",
+    amount: 27.3,
+    icon: Droplet,
+  },
 ];
 const initialHistory = [
   { name: "Northgas Utility", date: "Dec 8", amount: 62.1, icon: Flame },
@@ -81,7 +103,14 @@ function Index() {
       timeZone: "UTC",
     }).format(new Date(`${dueDate}T00:00:00Z`));
     setBills((current) => [
-      { id: Date.now(), name: payee, cat: "Other", due: `Due ${formattedDueDate}`, amount, icon: Receipt },
+      {
+        id: Date.now(),
+        name: payee,
+        cat: "Other",
+        due: `Due ${formattedDueDate}`,
+        amount,
+        icon: Receipt,
+      },
       ...current,
     ]);
   };
@@ -92,7 +121,9 @@ function Index() {
         <header className="rounded-b-3xl bg-primary px-5 pb-16 pt-8 text-primary-foreground">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="grid size-9 place-items-center rounded-xl bg-gold font-black text-primary">W</div>
+              <div className="grid size-9 place-items-center rounded-xl bg-gold font-black text-primary">
+                W
+              </div>
               <span className="font-bold tracking-[0.2em]">WALLET</span>
             </div>
             <Bell className="size-5 opacity-80" />
@@ -173,13 +204,22 @@ function Index() {
 
         <nav className="fixed bottom-0 flex w-full max-w-md justify-around border-t bg-card py-3">
           {[Home, Wallet, ArrowUpRight, User].map((Icon, index) => (
-            <Icon key={index} className={`size-6 ${index === 0 ? "text-primary" : "text-muted-foreground"}`} />
+            <Icon
+              key={index}
+              className={`size-6 ${index === 0 ? "text-primary" : "text-muted-foreground"}`}
+            />
           ))}
         </nav>
 
         {selected && (
-          <div className="fixed inset-0 flex items-end justify-center bg-foreground/40" onClick={() => setSelected(null)}>
-            <div className="w-full max-w-md rounded-t-3xl bg-card p-6" onClick={(event) => event.stopPropagation()}>
+          <div
+            className="fixed inset-0 flex items-end justify-center bg-foreground/40"
+            onClick={() => setSelected(null)}
+          >
+            <div
+              className="w-full max-w-md rounded-t-3xl bg-card p-6"
+              onClick={(event) => event.stopPropagation()}
+            >
               {paid ? (
                 <div className="py-4 text-center">
                   <div className="mx-auto grid size-14 place-items-center rounded-full bg-gold">
@@ -189,7 +229,10 @@ function Index() {
                   <p className="text-sm text-muted-foreground">
                     €{selected.amount.toFixed(2)} paid to {selected.name}
                   </p>
-                  <button onClick={() => setSelected(null)} className="mt-6 w-full rounded-xl bg-primary py-3 font-medium text-primary-foreground">
+                  <button
+                    onClick={() => setSelected(null)}
+                    className="mt-6 w-full rounded-xl bg-primary py-3 font-medium text-primary-foreground"
+                  >
                     Done
                   </button>
                 </div>
@@ -198,7 +241,10 @@ function Index() {
                   <p className="text-xs text-muted-foreground">{selected.cat}</p>
                   <p className="text-lg font-semibold">{selected.name}</p>
                   <p className="my-6 text-4xl font-bold">€{selected.amount.toFixed(2)}</p>
-                  <button onClick={pay} className="w-full rounded-xl bg-primary py-3 font-medium text-primary-foreground">
+                  <button
+                    onClick={pay}
+                    className="w-full rounded-xl bg-primary py-3 font-medium text-primary-foreground"
+                  >
                     Pay now
                   </button>
                 </>
