@@ -1,6 +1,7 @@
-# Bill scanning roadmap
+# Pago Bella prototype roadmap
 
-- [x] Add secure AI bill-image extraction with validated payee, amount, and due date fields.
-- [x] Add upload, scan progress, editable review, and payment confirmation to WALLET.
-- [x] Let reviewed bills be saved to upcoming bills.
-- [x] Test validation and the complete upload-to-review flow.
+- [ ] Add the simulated PIN and fingerprint lock screen.
+- [ ] Build the dark/gold dashboard with five-currency balance conversion.
+- [ ] Add working mock top-up, OTP transfer, utility payment, and QR payment flows.
+- [ ] Add live history plus downloadable and email-able demo receipts.
+- [ ] Test balance updates, currency conversion, and the main payment flows.
