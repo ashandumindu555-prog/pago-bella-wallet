@@ -17,7 +17,7 @@ export function PagoBellaMark({ className }: { className?: string }) {
 export function PagoBellaBrand({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-3">
-      <PagoBellaMark className={compact ? "size-9 rounded-xl text-base" : undefined} />
+      <PagoBellaMark {...(compact ? { className: "size-9 rounded-xl text-base" } : {})} />
       <div>
         <p className="font-display text-xl font-semibold tracking-wide text-foreground">Pago Bella</p>
         {!compact && <p className="text-[10px] uppercase tracking-[0.24em] text-gold">Private demo wallet</p>}
